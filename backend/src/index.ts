@@ -33,5 +33,5 @@ app.use("/api", chatRoutes);
 export default app; // for vercel
 
 if (process.env.NODE_ENV !== 'production') {
-  app.listen(3000, () => console.log('Running on http://localhost:3000'));
+  app.listen(3000, () => console.log('Running on port http://localhost:3000'));
 }
