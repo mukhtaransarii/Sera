@@ -13,7 +13,7 @@ export const createNewChat = async (req: Request, res: Response) => {
     const { message, guestId, model, apiKey } = result.data;
 
     if (!req.user && !guestId) return res.status(400).json({ success: false, message: "guestId required" })
-
+  
     // generate title using groq
     const groq = new Groq({ apiKey: apiKey || process.env.GROQ_API_KEY })
     const data = await groq.chat.completions.create({

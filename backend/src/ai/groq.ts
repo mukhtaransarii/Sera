@@ -11,6 +11,7 @@ export const groqStream = async (
   res: any
 ) => {
   const groq = new Groq({ apiKey: apiKey || process.env.GROQ_API_KEY })  // ← BYOK
+  
 
   const { data: stream, response } = await groq.chat.completions.create({
     model: model || "llama-3.3-70b-versatile",
@@ -20,12 +21,17 @@ export const groqStream = async (
     top_p: 1,
     stop: null,
     messages: [
-      { role: "system", content: systemPrompt || prompt },
+      { role: "system" as const, content: prompt },
+      ...(systemPrompt
+        ? [{ role: "system" as const, content: systemPrompt }]
+        : []),
       ...history.slice(-5).map(m => ({
-        role: m.role === "model" ? "assistant" : m.role as "user" | "assistant",
+        role: (m.role === "model"
+          ? "assistant"
+          : m.role) as "user" | "assistant",
         content: m.content
       })),
-      { role: "user", content: message }
+      { role: "user" as const, content: message }
     ]
   }).withResponse()
 
