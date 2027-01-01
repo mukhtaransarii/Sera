@@ -1,0 +1,240 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Colors — use as text-ink, bg-hover, border-line, etc.
+   Light: ~60% white, ~30% soft gray, ~10% green. Change a color here and it changes everywhere */
+@theme {
+  /* Text thickness, for the whole app: smaller number = thinner */
+  --font-weight-light: 250;               /* normal text */
+  --font-weight-normal: 325;              /* names, buttons */
+  --font-weight-medium: 400;              /* titles */
+
+  --color-page: #ffffff;                  /* background */
+  --color-ink: #1f2937;                   /* main text */
+  --color-muted: #6b7280;                 /* small text */
+  --color-faint: #9ca3af;                 /* placeholder, line numbers */
+  --color-line: rgb(0 0 0 / 0.09);        /* borders */
+  --color-hover: rgb(17 24 39 / 0.05);    /* hover, selected, input background */
+  --color-accent: #15803d;                /* green text and icons */
+  --color-danger: #dc2626;                /* errors, delete */
+  --color-danger-bg: #fef2f2;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-page: #0d0f11;
+  --color-ink: #e5e7eb;
+  --color-muted: #9ca3af;
+  --color-faint: #7b828d;
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-hover: rgb(255 255 255 / 0.08);
+  --color-accent: #4ade80;
+  --color-danger: #f87171;
+  --color-danger-bg: rgb(239 68 68 / 0.12);
+}
+
+/* Fonts */
+@font-face {
+  font-family: 'Aref';
+  src: url('/Aref.ttf');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ClashDisplay';
+  src: url('/ClashDisplay-Regular.woff');
+  font-display: swap;
+}
+
+/* Scroll hide global */
+* {
+  scrollbar-width: none;      
+  -ms-overflow-style: none;  
+}
+
+*::-webkit-scrollbar {
+  display: none; 
+}
+
+/* Breathe animation on logo */
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  20%       { transform: scale(1.25); }
+}
+
+.animate-breathe {
+  animation: breathe 1.2s ease-in-out infinite;
+}
+
+/* Tooltip */
+.tooltip {
+  @apply absolute left-full top-1/2 -translate-y-1/2 ml-2
+   text-xs bg-ink text-page px-2 py-1 rounded 
+   opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none;
+}
+
+/* Liquid glass (macOS style) — className="glass", or "glass glass-solid" for menus over text */
+:root {
+  --glass-from: rgb(255 255 255 / 0.75);
+  --glass-to: rgb(238 241 244 / 0.55);
+  --glass-solid: rgb(255 255 255 / 0.88);
+  --glass-edge: rgb(0 0 0 / 0.1);         /* thin outer line */
+  --glass-light: rgb(255 255 255 / 0.95); /* light on the top edge */
+  --glass-shadow: rgb(0 0 0 / 0.1);
+  --bg-gray: rgb(107 114 128 / 0.16);
+}
+
+.dark {
+  --glass-from: rgb(255 255 255 / 0.1);
+  --glass-to: rgb(255 255 255 / 0.04);
+  --glass-solid: rgb(30 33 37 / 0.88);
+  --glass-edge: rgb(0 0 0 / 0.5);
+  --glass-light: rgb(255 255 255 / 0.14);
+  --glass-shadow: rgb(0 0 0 / 0.4);
+  --bg-gray: rgb(148 163 184 / 0.1);
+}
+
+/* Text levels: title = font-medium, name = font-normal, everything else = font-light */
+body {
+  font-weight: var(--font-weight-light);
+}
+
+@layer components {
+  .btn {
+    @apply px-3.5 py-1.5 rounded-lg text-xs font-normal bg-hover border border-line cursor-pointer transition hover:border-faint
+      disabled:opacity-40 disabled:cursor-default;
+  }
+
+  .btn-primary {
+    @apply bg-green-700 text-white border-transparent hover:bg-green-800 hover:border-transparent;
+  }
+
+  .input {
+    @apply w-full text-base sm:text-sm font-light bg-hover border border-line rounded-xl p-3 outline-none transition focus:ring-1 focus:ring-accent;
+  }
+
+  .glass {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid var(--glass-light);
+    box-shadow:
+      0 0 0 0.5px var(--glass-edge),
+      0 8px 32px var(--glass-shadow),
+      inset 0 1px 1px var(--glass-light);
+  }
+
+  /* blur is on ::before, so glass inside glass (model list) also works */
+  .glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(160deg, var(--glass-from), var(--glass-to));
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
+
+  .glass-solid::before {
+    background: var(--glass-solid);
+  }
+}
+
+/* user turned off transparency in system settings */
+@media (prefers-reduced-transparency: reduce) {
+  .glass::before { background: var(--color-page); }
+}
+
+html {
+  background: var(--color-page);
+  color: var(--color-ink);
+}
+
+/* page background — light spots, so the glass has something to show */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(50rem 32rem at 10% 100%, var(--bg-gray), transparent 70%);
+}
+
+/* Messages fade out before they reach the footer text */
+.fade-bottom {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 8rem), transparent calc(100% - 5rem));
+}
+
+/* Bookmark: small icon on the right of the bookmarked text */
+[data-bookmark] {
+  position: relative;
+  overflow: visible !important; /* code blocks hide everything outside */
+}
+
+[data-bookmark]::after {
+  content: '';
+  position: absolute;
+  top: 0.35em;
+  right: -15px;
+  width: 12px;
+  height: 14px;
+  background: var(--color-accent);
+  clip-path: polygon(15% 0, 85% 0, 85% 100%, 50% 72%, 15% 100%);
+  animation: softIn 0.3s ease-out;
+}
+
+/* Adding a bookmark: show which text will be bookmarked */
+.picking :is(p, li, h1, h2, h3, h4, h5, h6, pre, tr) {
+  cursor: pointer;
+  border-radius: 6px;
+  transition: outline-color 0.2s ease-out;
+  outline: 2px solid transparent;
+  outline-offset: 4px;
+}
+
+.picking :is(p, li, h1, h2, h3, h4, h5, h6, pre, tr):hover:not(:has(:is(p, li, pre, tr):hover)) {
+  outline-color: var(--color-accent);
+}
+
+/* Sidebar groups open and close softly (used on display: grid) */
+.soft-open { animation: softOpen 0.25s ease-out; }
+.soft-close { animation: softOpen 0.25s ease-out reverse forwards; }
+
+@keyframes softOpen {
+  from { grid-template-rows: 0fr; opacity: 0; overflow: hidden; }
+  99% { overflow: hidden; }
+  to { grid-template-rows: 1fr; }
+}
+
+@keyframes softIn {
+  from { opacity: 0; transform: scale(0.5); }
+}
+
+/* user turned off animations in system settings */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Blinking cursor in the Home terminal */
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.animate-blink {
+  animation: blink 1.1s steps(1) infinite;
+}
+
+/* Home → chat: the terminal draws the input (lib/introAnimation.ts), everything else comes softly */
+.intro .chat-input,
+.intro .chat-input > :last-child { opacity: 0; }
+
+.intro .chat-input { overflow: hidden; }
+
+.intro > :not(:last-child),
+.intro .chat-note,
+.intro .chat-input > :not(:last-child) { animation: fadeIn 0.5s ease-out 1s backwards; }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+}

@@ -6,11 +6,14 @@ yarn-error.log*
 
 # env
 .env
-.env.*
+
 
 # build
 dist/
 build/
+.next/
+next-env.d.ts
+*.tsbuildinfo
 .vercel/
 
 # logs
